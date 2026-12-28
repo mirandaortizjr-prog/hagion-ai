@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798494367789,
+      "tag": "0000_harden_cron_and_quota_rpcs",
+      "breakpoints": true
+    }
+  ]
+}

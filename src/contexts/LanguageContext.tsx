@@ -571,6 +571,14 @@ const translations: Record<Language, Record<string, string>> = {
     'sal_full_prayer': '"Lord Jesus, I come to You today. I confess that I am a sinner and that I cannot save myself. I believe You are the Son of God, that You died on the cross for my sins, and that You rose again from the dead. Right now, I turn from my sin and turn to You. I receive You as my Savior, my Lord, and my King. Wash me, forgive me, and make me new. Fill me with Your Holy Spirit. Write my name in the Book of Life. From this day forward, I belong to You. Thank You, Jesus, for loving me, dying for me, and giving me eternal life. In Your name I pray, Amen."',
     'sal_full_after': 'If you prayed that prayer and meant it from your heart — welcome home. You are now a child of God. Find a Bible-believing church, begin to pray daily, read God’s Word, and tell someone about your decision. Heaven rejoices over you today (Luke 15:10).',
 
+    'monetize': 'Monetize',
+    'promote_content': 'Promote Content',
+    'promote_content_sub': 'Boost a post, event, or church',
+    'ministry_pro': 'Ministry Pro',
+    'ministry_pro_sub': 'Verified badge for your church',
+    'no_saved_chats': 'No saved chats yet',
+    'no_history': 'No recent conversations',
+    'back': 'Back',
   },
   es: {
     // Main Menu
@@ -1133,6 +1141,14 @@ const translations: Record<Language, Record<string, string>> = {
     'sal_full_prayer_title': 'Una Oración para Recibir a Cristo como Señor y Salvador',
     'sal_full_prayer': '"Señor Jesús, vengo a Ti hoy. Confieso que soy pecador y que no puedo salvarme. Creo que eres el Hijo de Dios, que moriste en la cruz por mis pecados y que resucitaste de entre los muertos. En este momento, me aparto de mi pecado y me vuelvo a Ti. Te recibo como mi Salvador, mi Señor y mi Rey. Lávame, perdóname y hazme nuevo. Lléname con Tu Espíritu Santo. Escribe mi nombre en el Libro de la Vida. Desde este día en adelante, te pertenezco. Gracias, Jesús, por amarme, morir por mí y darme vida eterna. En Tu nombre oro, Amén."',
     'sal_full_after': 'Si oraste esta oración de corazón — bienvenido a casa. Ahora eres hijo de Dios. Busca una iglesia que crea en la Biblia, comienza a orar a diario, lee la Palabra de Dios y cuéntale a alguien tu decisión. Hoy el cielo se regocija por ti (Lucas 15:10).',
+    'monetize': 'Monetizar',
+    'promote_content': 'Promocionar contenido',
+    'promote_content_sub': 'Impulsa una publicación, evento o iglesia',
+    'ministry_pro': 'Ministry Pro',
+    'ministry_pro_sub': 'Insignia verificada para tu iglesia',
+    'no_saved_chats': 'No hay chats guardados',
+    'no_history': 'No hay conversaciones recientes',
+    'back': 'Volver',
   }
 };
 

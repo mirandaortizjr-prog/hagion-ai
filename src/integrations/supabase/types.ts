@@ -881,6 +881,22 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_cron_config: {
+        Row: {
+          key: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       live_chat_messages: {
         Row: {
           author_avatar: string | null

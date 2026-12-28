@@ -31,6 +31,17 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+    const authHeader = req.headers.get('Authorization');
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) return json(401, { error: 'Unauthorized' });
+    const authClient = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!);
+    const { data: userData, error: userError } = await authClient.auth.getUser(token);
+    if (userError || !userData?.user) return json(401, { error: 'Unauthorized' });
+    const user = userData.user;
+
     const { devotional_id } = await req.json();
     if (!devotional_id) {
       return new Response(JSON.stringify({ error: 'devotional_id required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -41,6 +52,8 @@ Deno.serve(async (req) => {
     if (error || !dev) {
       return new Response(JSON.stringify({ error: 'devotional not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
+    // The owner column on user_devotionals is author_id.
+    if (dev.author_id !== user.id) return json(403, { error: 'Forbidden' });
 
     const payload = `TITLE: ${dev.title}\nSCRIPTURE: ${dev.scripture_ref}\nSCRIPTURE TEXT: ${dev.scripture_text || '(not provided)'}\nREFLECTION:\n${dev.reflection}\nPRAYER:\n${dev.prayer}\nTAGS: ${(dev.tags || []).join(', ')}\nLANGUAGE: ${dev.language || 'en'}`;
 
