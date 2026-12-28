@@ -24,6 +24,7 @@ export type Database = {
           scheduled_deletion_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           completed_at?: string | null
@@ -51,6 +52,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           church_id: string
           joined_at?: string
@@ -88,6 +90,7 @@ export type Database = {
           tier: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           church_id: string
           created_at?: string
@@ -148,6 +151,7 @@ export type Database = {
           verified: boolean
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           banner_url?: string | null
           city?: string | null
@@ -205,6 +209,7 @@ export type Database = {
           target_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -240,6 +245,7 @@ export type Database = {
           title: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -276,6 +282,7 @@ export type Database = {
           title_en: string
           title_es: string
         }
+        ComputedFields: never
         Insert: {
           application_question_en: string
           application_question_es: string
@@ -327,6 +334,7 @@ export type Database = {
           theme: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -365,6 +373,7 @@ export type Database = {
           reason: string | null
           reporter_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -397,6 +406,7 @@ export type Database = {
           user_id: string
           vote: number
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -435,6 +445,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name?: string | null
@@ -485,6 +496,7 @@ export type Database = {
           language: string
           pick_date: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           devotional_id: string
@@ -517,6 +529,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string
@@ -544,6 +557,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           id?: string
@@ -581,6 +595,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attendee_count?: number
           created_at?: string
@@ -623,6 +638,7 @@ export type Database = {
           subtitle: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at?: string
@@ -654,6 +670,7 @@ export type Database = {
           following_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -678,6 +695,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           addressee_id: string
           created_at?: string
@@ -715,6 +733,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged?: boolean
           auto_renewing?: boolean
@@ -756,6 +775,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           id?: string
@@ -790,6 +810,7 @@ export type Database = {
           room_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           creator_id?: string | null
@@ -829,6 +850,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           created_at?: string
@@ -869,6 +891,7 @@ export type Database = {
           stream_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name?: string | null
@@ -913,6 +936,7 @@ export type Database = {
           user_id: string
           viewer_count: number
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           created_at?: string
@@ -957,6 +981,7 @@ export type Database = {
           read_at: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           conversation_id: string
@@ -1004,6 +1029,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_avatar?: string | null
           actor_id?: string | null
@@ -1043,6 +1069,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           content: string
@@ -1077,6 +1104,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1108,6 +1136,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1158,6 +1187,7 @@ export type Database = {
           visibility: string
           vote_score: number
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name?: string | null
@@ -1242,6 +1272,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name?: string | null
@@ -1291,6 +1322,7 @@ export type Database = {
           reaction: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1334,6 +1366,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amen_count?: number
           answered_at?: string | null
@@ -1387,6 +1420,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banner_url?: string | null
@@ -1427,6 +1461,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_info?: Json | null
@@ -1461,6 +1496,7 @@ export type Database = {
           video_url: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           created_at?: string
@@ -1501,6 +1537,7 @@ export type Database = {
           reviewed_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           approved_group_id?: string | null
           created_at?: string
@@ -1540,6 +1577,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           created_at?: string
@@ -1561,6 +1599,7 @@ export type Database = {
           story_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           saved_at?: string
@@ -1605,6 +1644,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_feedback?: string | null
           ai_rewrite?: string | null
@@ -1659,6 +1699,7 @@ export type Database = {
           user_id: string
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           context?: string | null
@@ -1699,6 +1740,7 @@ export type Database = {
           target_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -1755,6 +1797,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean | null
           created_at?: string | null
@@ -1803,6 +1846,7 @@ export type Database = {
           video_url: string | null
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           created_at?: string
@@ -1845,6 +1889,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           content: string
@@ -1876,6 +1921,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_minutes?: number
@@ -1906,6 +1952,7 @@ export type Database = {
           reaction: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -1943,6 +1990,7 @@ export type Database = {
           parent_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amen_count?: number
           author_id: string
@@ -1991,6 +2039,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           devotional_id: string
@@ -2038,6 +2087,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amen_count?: number
           appeal_count?: number
@@ -2096,6 +2146,7 @@ export type Database = {
           message_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2119,6 +2170,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2140,6 +2192,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           story_id: string
@@ -2206,7 +2259,10 @@ export type Database = {
         }[]
       }
       claim_invite: { Args: { p_code: string }; Returns: Json }
-      generate_invite_code: { Args: never; Returns: string }
+      generate_invite_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_user_tier: { Args: { p_user_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -2260,12 +2316,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2289,11 +2345,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2314,11 +2370,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2339,11 +2395,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2356,11 +2412,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
