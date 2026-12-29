@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { MINISTRY_SALES_PAUSED } from "@/lib/salesPause";
+import { SalesComingSoon } from "@/components/SalesComingSoon";
 import { ArrowLeft, Loader2, Megaphone, Smartphone } from "lucide-react";
 
 type Target = "post" | "event" | "teaching" | "church";
@@ -92,6 +94,8 @@ export default function SponsorContent() {
     : `$${webEstimate}`;
 
   const checkout = async () => {
+    // Sales paused: never start a Stripe or Google Play purchase.
+    if (MINISTRY_SALES_PAUSED) return;
     if (!targetId) {
       toast.error(t("Select something to promote", "Selecciona algo para promocionar"));
       return;
@@ -145,6 +149,7 @@ export default function SponsorContent() {
       </div>
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
+        {MINISTRY_SALES_PAUSED ? <SalesComingSoon /> : (<>
         <Card className="border-primary/40 bg-gradient-to-br from-primary/5 to-transparent">
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -234,6 +239,7 @@ export default function SponsorContent() {
             </p>
           </CardContent>
         </Card>
+        </>)}
       </div>
     </div>
   );

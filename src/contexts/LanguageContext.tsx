@@ -589,6 +589,8 @@ const translations: Record<Language, Record<string, string>> = {
     'ministry_pro_sub': 'Verified badge for your church',
     'no_saved_chats': 'No saved chats yet',
     'no_history': 'No recent conversations',
+    'sales_coming_soon': 'Coming soon',
+    'sales_coming_soon_desc': 'This is not available for purchase right now.',
     'back': 'Back',
   },
   es: {
@@ -1170,6 +1172,8 @@ const translations: Record<Language, Record<string, string>> = {
     'ministry_pro_sub': 'Insignia verificada para tu iglesia',
     'no_saved_chats': 'No hay chats guardados',
     'no_history': 'No hay conversaciones recientes',
+    'sales_coming_soon': 'Próximamente',
+    'sales_coming_soon_desc': 'Por ahora no está disponible para comprar.',
     'back': 'Volver',
   }
 };

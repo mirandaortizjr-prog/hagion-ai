@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/integrations/supabase/client";
+import { isSalesPausedProduct, SALES_PAUSED_CODE } from "@/lib/salesPause";
 
 // RevenueCat is only used on native builds. Lazy-import so the SDK is never
 // bundled into the web runtime.
@@ -125,6 +126,10 @@ export function useRevenueCat() {
 
   const purchase = useCallback(
     async (productId: string, attributes?: Record<string, string | null>): Promise<RevenueCatPurchaseResult> => {
+      // Ministry Pro / sponsorship sales are paused: stop before any attribute or store call.
+      if (isSalesPausedProduct(productId)) {
+        return { success: false, error: SALES_PAUSED_CODE };
+      }
       if (!IS_NATIVE || !Purchases) {
         return { success: false, error: "Not on a native device" };
       }

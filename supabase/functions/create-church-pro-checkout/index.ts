@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import Stripe from 'npm:stripe@14'
+import { MINISTRY_SALES_PAUSED, salesPausedResponse } from '../_shared/sales-pause.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
   apiVersion: '2024-11-20.acacia',
@@ -8,6 +9,9 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+
+  // New sales are paused: refuse before any auth, database or Stripe work.
+  if (MINISTRY_SALES_PAUSED) return salesPausedResponse(corsHeaders)
 
   try {
     const authHeader = req.headers.get('Authorization')
