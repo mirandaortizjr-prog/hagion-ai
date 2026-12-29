@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Send, Bookmark, Sparkles, Copy, Share2, Check, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { readChatLimit, chatLimitToast, canUpgradeFrom } from "@/lib/chatLimit";
+import { readChatLimit, chatLimitToast, canUpgradeFrom, DAILY_LIMIT_MESSAGE } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useMessageLimit } from "@/hooks/useMessageLimit";
@@ -23,7 +23,9 @@ const Chat = () => {
   const location = useLocation();
   const { language, t } = useLanguage();
   const { toast } = useToast();
-  const { remaining, refetch: refetchUsage } = useMessageLimit();
+  const { remaining, limit, refetch: refetchUsage, isDemoAccount } = useMessageLimit();
+  // Only the Google Play demo account sees its counter here ("7 / 10")
+  const showDemoCounter = isDemoAccount && remaining !== null && limit !== null;
   const [searchParams] = useSearchParams();
   const locationState = location.state as { context?: string; question?: string } | null;
   const voice = searchParams.get("voice") || locationState?.context || "elohim";
@@ -225,7 +227,7 @@ const Chat = () => {
           title: lim.title,
           description: lim.description,
           variant: "destructive",
-          action: limitInfo.daily && canUpgradeFrom(limitInfo.tier) ? (
+          action: limitInfo.daily && !isDemoAccount && canUpgradeFrom(limitInfo.tier) ? (
             <Button variant="outline" size="sm" onClick={() => navigate('/premium')}>
               {t('upgrade')}
             </Button>
@@ -430,6 +432,11 @@ const Chat = () => {
             <p className="text-[10.5px] text-white/45 capitalize tracking-wide">
               {headerSubtitle}
             </p>
+            {showDemoCounter && (
+              <p className="text-[10.5px] text-primary/90 tracking-wide" data-testid="demo-message-counter">
+                {remaining} / {limit} {t('messages_remaining')}
+              </p>
+            )}
           </div>
           <div className="w-9" />
         </div>
@@ -533,6 +540,16 @@ const Chat = () => {
               <Send className="w-4 h-4" strokeWidth={2.2} />
             </Button>
           </div>
+          {showDemoCounter && remaining <= 2 && remaining > 0 && (
+            <p className="text-[11px] text-center mt-1.5 text-white/60">
+              {remaining} / {limit} {t('messages_remaining')}.
+            </p>
+          )}
+          {showDemoCounter && remaining === 0 && (
+            <p className="text-[11px] text-center mt-1.5 text-destructive">
+              {DAILY_LIMIT_MESSAGE[language === 'es' ? 'es' : 'en']}
+            </p>
+          )}
           <p className="text-[10px] font-light tracking-wide text-white/35 text-center mt-1.5">
             {t('guidance_disclaimer')}
           </p>

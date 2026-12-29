@@ -12,10 +12,10 @@ Use these credentials when submitting to Google Play Console for app review:
 
 ## What Reviewers Can Access
 
-The demo account has **full Premium Plus access** with no limitations:
+The demo account has **full Premium Plus access**, with AI chat limited to **10 messages per 24 hours** (enforced on the server by the account id):
 
-### ✅ Unlimited Features
-- **Unlimited Messages** - No daily message limits (normal users have 5/day)
+### ✅ Features
+- **10 AI messages per 24 hours** - Shown in the chat screens as, for example, "7 / 10" (free users have 5/day)
 - **Premium Status** - Full Premium tier access
 - **Premium Plus Status** - Full Premium Plus tier access
 - **Faithful Friend App** - Direct access to bonus app (faithfulfriend.app)
@@ -65,9 +65,9 @@ When the demo credentials are used:
    - Enables access to all premium features including Faithful Friend
 
 3. **`src/hooks/useMessageLimit.ts`**
-   - Returns `null` for remaining messages (hides limit display entirely)
+   - Reads the demo limit (10) from the server and returns the remaining messages
    - Exposes `isDemoAccount` flag for UI components
-   - Prevents any "messages remaining" or "upgrade" prompts from appearing
+   - Upgrade prompts stay hidden for the demo account
 
 4. **`src/pages/MainMenu.tsx`**
    - Premium Plus check for Faithful Friend access
@@ -75,8 +75,8 @@ When the demo credentials are used:
    - Hides PRO badges for premium users (demo account has full access)
 
 5. **`src/pages/AssistantChat.tsx`** & **`src/pages/StorytellingChat.tsx`**
-   - Hides "messages remaining" badge in header for demo account
-   - Hides upgrade prompts and daily limit warnings for demo account
+   - Show the demo account's counter as "remaining / 10", with low and limit-reached warnings
+   - Hide upgrade prompts for demo account
 
 ---
 
@@ -95,7 +95,7 @@ When filling out the "App access" section in Google Play Console:
 ```
 This demo account has full Premium Plus access enabled for review purposes.
 All features are unlocked including:
-- Unlimited AI chat messages
+- AI chat (10 messages per 24 hours)
 - All Divine Guidance voices
 - Faithful Friend bonus app access
 - All premium content and features
@@ -111,7 +111,7 @@ Before submission, verify the demo account can:
 
 - [ ] Log in successfully with credentials
 - [ ] Access main menu without upgrade prompts
-- [ ] Use unlimited chat messages
+- [ ] Send AI chat messages and see the "x / 10" counter
 - [ ] Access all Divine Guidance voices
 - [ ] Open Faithful Friend app (Premium Plus feature)
 - [ ] Access Daily Wisdom without limits

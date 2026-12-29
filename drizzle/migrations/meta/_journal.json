@@ -15,6 +15,13 @@
       "when": 1798518196574,
       "tag": "0001_lock_message_usage_and_new_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798519125566,
+      "tag": "0002_demo_account_10_daily_messages",
+      "breakpoints": true
     }
   ]
 }

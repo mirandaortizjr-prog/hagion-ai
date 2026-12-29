@@ -20,7 +20,10 @@ const AssistantChat = () => {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const { toast } = useToast();
-  const { remaining, refetch: refetchUsage, isDemoAccount, tier } = useMessageLimit();
+  const { remaining, limit, refetch: refetchUsage, isDemoAccount, tier } = useMessageLimit();
+  // The demo account shows "7 / 10" and never an upgrade prompt
+  const remainingLabel = isDemoAccount && limit !== null ? `${remaining} / ${limit}` : remaining;
+  const showUpgrade = !isDemoAccount && canUpgradeFrom(tier);
   const { assistantId } = useParams();
   
   const [conversationId] = useState(() => `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
@@ -144,7 +147,7 @@ const AssistantChat = () => {
           title: lim.title,
           description: lim.description,
           variant: "destructive",
-          action: limitInfo.daily && canUpgradeFrom(limitInfo.tier) ? (
+          action: limitInfo.daily && !isDemoAccount && canUpgradeFrom(limitInfo.tier) ? (
             <Button variant="outline" size="sm" onClick={() => navigate('/premium')}>
               {t('upgrade')}
             </Button>
@@ -257,10 +260,10 @@ const AssistantChat = () => {
             <h1 className="text-xl font-bold text-secondary">{info.name}</h1>
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               {info.subtitle}
-              {!isDemoAccount && remaining !== null && (
+              {remaining !== null && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
                   <Sparkles className="w-3 h-3" />
-                  {remaining} {t('messages_remaining')}
+                  {remainingLabel} {t('messages_remaining')}
                 </span>
               )}
             </p>
@@ -310,14 +313,14 @@ const AssistantChat = () => {
               <Send className="w-5 h-5" />
             </Button>
           </div>
-          {!isDemoAccount && remaining !== null && remaining <= 2 && remaining > 0 && (
+          {remaining !== null && remaining <= 2 && remaining > 0 && (
             <p className="text-xs text-center mt-2 text-muted-foreground">
-              {remaining} {t('messages_remaining')}.{canUpgradeFrom(tier) && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
+              {remainingLabel} {t('messages_remaining')}.{showUpgrade && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
             </p>
           )}
-          {!isDemoAccount && remaining === 0 && (
+          {remaining === 0 && (
             <p className="text-xs text-center mt-2 text-destructive">
-              {DAILY_LIMIT_MESSAGE[language === 'es' ? 'es' : 'en']}{canUpgradeFrom(tier) && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
+              {DAILY_LIMIT_MESSAGE[language === 'es' ? 'es' : 'en']}{showUpgrade && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
             </p>
           )}
         </div>

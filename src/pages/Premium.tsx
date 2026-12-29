@@ -248,7 +248,7 @@ const Premium = () => {
           </p>
           {isDemo && (
             <div className="mt-4 inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium">
-              {language === 'es' ? 'Cuenta demo · Acceso Pro completo' : 'Demo account · Full Pro access'}
+              {language === 'es' ? 'Cuenta demo · Acceso Pro completo · 10 mensajes de IA al día' : 'Demo account · Full Pro access · 10 AI messages per day'}
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { dailyLimitFor } from "@/lib/chatLimit";
 
-// Demo account for Google Play review - gets unlimited messages
+// Demo account for Google Play review - 10 AI messages per 24 hours, enforced on the server
 const DEMO_EMAIL = "demo.hagionai@gmail.com";
 const STAFF_EMAILS = ["fabyygarciia@gmail.com", "miranda.ortiz.jr@gmail.com"];
 
@@ -11,6 +11,7 @@ export const useMessageLimit = () => {
   const [loading, setLoading] = useState(true);
   const [isDemoAccount, setIsDemoAccount] = useState(false);
   const [tier, setTier] = useState<string | null>(null);
+  const [limit, setLimit] = useState<number | null>(null);
 
   const fetchUsage = async () => {
     try {
@@ -22,22 +23,28 @@ export const useMessageLimit = () => {
         return;
       }
 
-      // Demo + staff accounts get unlimited messages
+      // Staff accounts show no counter
       const lower = user.email?.toLowerCase() ?? "";
-      if (lower === DEMO_EMAIL.toLowerCase() || STAFF_EMAILS.includes(lower)) {
+      if (STAFF_EMAILS.includes(lower)) {
         setRemaining(null);
-        setIsDemoAccount(lower === DEMO_EMAIL.toLowerCase());
+        setLimit(null);
+        setIsDemoAccount(false);
         setLoading(false);
         return;
       }
 
-      setIsDemoAccount(false);
+      // Display flag only; the server decides the demo limit by account id
+      setIsDemoAccount(lower === DEMO_EMAIL.toLowerCase());
 
       // The daily limit depends on the plan; the server enforces it, this is for display only
       const { data: tierData } = await supabase.rpc('get_user_tier', { p_user_id: user.id });
       const userTier = typeof tierData === 'string' ? tierData : 'free';
-      const limit = dailyLimitFor(userTier);
       setTier(userTier);
+
+      // Read the limit the server enforces so the display always matches it
+      const { data: limitData } = await supabase.rpc('get_daily_message_limit', { p_user_id: user.id });
+      const limit = typeof limitData === 'number' ? limitData : dailyLimitFor(userTier);
+      setLimit(limit);
 
       const { data, error } = await supabase
         .from('user_message_usage')
@@ -76,5 +83,5 @@ export const useMessageLimit = () => {
     fetchUsage();
   }, []);
 
-  return { remaining, loading, refetch: fetchUsage, isDemoAccount, tier };
+  return { remaining, limit, loading, refetch: fetchUsage, isDemoAccount, tier };
 };
