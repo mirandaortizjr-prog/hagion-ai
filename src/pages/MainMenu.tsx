@@ -359,8 +359,8 @@ const MainMenu = () => {
     ...storytelling,
     {
       id: "curriculum-tracks",
-      name: "Logic & Reasoning",
-      subtitle: "Structured Learning Paths",
+      name: t('logic_reasoning'),
+      subtitle: t('logic_reasoning_subtitle'),
       image: logicReasoningIcon,
       icon: BookOpen,
       color: "bg-black",
@@ -370,8 +370,8 @@ const MainMenu = () => {
     },
     {
       id: "teaching-paths",
-      name: "Apologetics & Witness",
-      subtitle: "Specialized Training",
+      name: t('apologetics_witness'),
+      subtitle: t('apologetics_witness_subtitle'),
       image: apologeticsIcon,
       icon: undefined,
       color: "bg-black",
@@ -381,8 +381,8 @@ const MainMenu = () => {
     },
     {
       id: "public-speaking",
-      name: "Sermon Lab",
-      subtitle: "Sermon Writing & Analysis",
+      name: t('sermon_lab'),
+      subtitle: t('sermon_lab_subtitle'),
       image: sermonIcon,
       icon: undefined,
       color: "bg-black",
@@ -531,7 +531,7 @@ const MainMenu = () => {
             {[
               { value: "assistants", label: t('assistants') },
               { value: "divine", label: t('divine_guidance') },
-              { value: "hagion-university", label: "Hagion University Lite" },
+              { value: "hagion-university", label: t('hagion_university') },
             ].map((tab) => (
               <TabsTrigger
                 key={tab.value}
@@ -667,14 +667,14 @@ const MainMenu = () => {
                 type="button"
                 onClick={() => navigate("/prayer-wall")}
                 className="group flex flex-col items-center gap-1.5 focus:outline-none"
-                aria-label="Prayer & Testimony Wall"
+                aria-label={t('prayer_testimony_wall')}
               >
                 <div className="w-[clamp(56px,18vw,84px)] h-[clamp(56px,18vw,84px)] rounded-full p-[2px] bg-gradient-to-br from-[#7DD3FC] via-[#3BB4F2] to-[#0052D4] shadow-[0_8px_22px_-8px_hsl(var(--primary)/0.55)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95 group-hover:shadow-[0_12px_30px_-10px_hsl(var(--primary)/0.75)]">
                   <div className="relative w-full h-full rounded-full overflow-hidden ring-1 ring-white/25 bg-black/40 backdrop-blur-xl native-disable-backdrop">
                     <span className="pointer-events-none absolute inset-x-2 top-1 h-1/3 rounded-full bg-gradient-to-b from-white/30 to-transparent blur-sm z-10" />
                     <img
                       src={prayerWallIcon}
-                      alt="Prayer & Testimony Wall"
+                      alt={t('prayer_testimony_wall')}
                       className="w-full h-full object-cover"
                       loading="lazy"
                       decoding="async"
@@ -684,7 +684,7 @@ const MainMenu = () => {
                   </div>
                 </div>
                 <p className="text-xs font-medium leading-tight text-center max-w-[110px]">
-                  Prayer Wall
+                  {t('prayer_wall')}
                 </p>
               </button>
 
@@ -831,7 +831,7 @@ const MainMenu = () => {
                   <div className={`absolute -top-1.5 left-1/2 -translate-x-1/2 ${
                     assistant.id === 'discern' ? 'bg-amber-500' : 'bg-red-500'
                   } text-white text-[8px] font-semibold px-1.5 py-0.5 rounded-full shadow-lg z-20 whitespace-nowrap`}>
-                    {assistant.id === 'discern' ? '🔥 SPECIAL' : '⚔️ SPECIAL'}
+                    {assistant.id === 'discern' ? `🔥 ${t('special')}` : `⚔️ ${t('special')}`}
                   </div>
                 )}
               </div>
@@ -856,7 +856,7 @@ const MainMenu = () => {
                   onClick={() => setExpandedGroup(null)}
                   className="w-full"
                 >
-                  ← Back to Hagion University
+                  ← {t('back_to_hagion_university')}
                 </Button>
               </div>
               {curriculumTracks.map((item) => (
@@ -897,7 +897,7 @@ const MainMenu = () => {
                   onClick={() => setExpandedGroup(null)}
                   className="w-full"
                 >
-                  ← Back to Hagion University
+                  ← {t('back_to_hagion_university')}
                 </Button>
               </div>
               {teachingPaths.map((item) => (

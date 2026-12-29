@@ -176,7 +176,7 @@ export function AppSidebar() {
             <SidebarGroup className="p-0">
               <CollapsibleTrigger asChild>
                 <SidebarGroupLabel className="cursor-pointer text-base font-playfair font-semibold py-3 px-2 text-white hover:bg-white/5 hover:text-white rounded-md">
-                  <span>Saved Chats</span>
+                  <span>{t('saved_chats')}</span>
                   <ChevronDown
                     className={`ml-auto h-4 w-4 transition-transform text-white ${
                       savedChatsOpen ? "rotate-180" : ""
@@ -203,7 +203,7 @@ export function AppSidebar() {
             <SidebarGroup className="p-0">
               <CollapsibleTrigger asChild>
                 <SidebarGroupLabel className="cursor-pointer text-base font-playfair font-semibold py-3 px-2 text-white hover:bg-white/5 hover:text-white rounded-md">
-                  <span>History</span>
+                  <span>{t('history')}</span>
                   <ChevronDown
                     className={`ml-auto h-4 w-4 transition-transform text-white ${
                       historyOpen ? "rotate-180" : ""

@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { readChatLimit, chatLimitToast } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useMessageLimit } from "@/hooks/useMessageLimit";
 import elohimImage from "@/assets/elohim-crown.jpg";
 import christImage from "@/assets/christ-thorns.jpg";
 import holySpiritImage from "@/assets/holy-spirit-dove.jpg";
@@ -25,6 +26,9 @@ const DivineChat = () => {
   const { toast } = useToast();
   const { voiceId } = useParams();
   const { t, language } = useLanguage();
+  const { remaining, limit, isDemoAccount } = useMessageLimit();
+  // Only the Google Play demo account sees its counter here ("7 / 10")
+  const showDemoCounter = isDemoAccount && remaining !== null && limit !== null;
   const [searchParams] = useSearchParams();
   const historyId = searchParams.get("history");
   
@@ -394,6 +398,11 @@ const DivineChat = () => {
               {info.name}
             </h1>
             <p className="text-sm text-white/70 truncate">{info.description}</p>
+            {showDemoCounter && (
+              <p className="text-[10.5px] text-primary/90 tracking-wide" data-testid="demo-message-counter">
+                {remaining} / {limit} {t('messages_remaining')}
+              </p>
+            )}
           </div>
         </div>
       </header>

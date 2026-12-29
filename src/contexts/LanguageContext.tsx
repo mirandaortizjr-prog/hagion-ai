@@ -95,6 +95,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Navigation
     'chat': 'Chat',
     'saved': 'Saved',
+    'saved_chats': 'Saved Chats',
     'history': 'History',
     'save': 'Save',
     
@@ -390,6 +391,16 @@ const translations: Record<Language, Record<string, string>> = {
     
     // Logos Circle
     'hagion_university': 'Hagion University Lite',
+    'logic_reasoning': 'Logic & Reasoning',
+    'logic_reasoning_subtitle': 'Structured Learning Paths',
+    'apologetics_witness': 'Apologetics & Witness',
+    'apologetics_witness_subtitle': 'Specialized Training',
+    'sermon_lab': 'Sermon Lab',
+    'sermon_lab_subtitle': 'Sermon Writing & Analysis',
+    'prayer_wall': 'Prayer Wall',
+    'prayer_testimony_wall': 'Prayer & Testimony Wall',
+    'back_to_hagion_university': 'Back to Hagion University',
+    'special': 'SPECIAL',
     'logic_sacred_structure': 'Logic as Sacred Structure',
     'curriculum_tracks': 'Curriculum Tracks',
     'teaching_paths': 'Teaching Paths',
@@ -652,6 +663,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Navigation
     'chat': 'Chat',
     'saved': 'Guardado',
+    'saved_chats': 'Chats guardados',
     'history': 'Historial',
     'save': 'Guardar',
     
@@ -961,6 +973,16 @@ const translations: Record<Language, Record<string, string>> = {
     
     // Logos Circle
     'hagion_university': 'Universidad Hagion Lite',
+    'logic_reasoning': 'Lógica y Razonamiento',
+    'logic_reasoning_subtitle': 'Rutas de aprendizaje estructuradas',
+    'apologetics_witness': 'Apologética y Testimonio',
+    'apologetics_witness_subtitle': 'Formación especializada',
+    'sermon_lab': 'Laboratorio de Sermones',
+    'sermon_lab_subtitle': 'Escritura y análisis de sermones',
+    'prayer_wall': 'Muro de Oración',
+    'prayer_testimony_wall': 'Muro de Oración y Testimonios',
+    'back_to_hagion_university': 'Volver a Hagion University',
+    'special': 'ESPECIAL',
     'logic_sacred_structure': 'Lógica como Estructura Sagrada',
     'curriculum_tracks': 'Pistas Curriculares',
     'teaching_paths': 'Caminos de Enseñanza',
