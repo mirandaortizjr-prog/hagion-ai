@@ -25,7 +25,11 @@ const PRICE_TO_TIER: Record<string, Tier> = {
 const NATIVE_PRODUCT_TO_TIER: Record<string, Tier> = {
   hagion_premium_monthly: 'premium',
   hagion_premium_plus_monthly: 'premium_plus',
+  hagion_pro_monthly: 'pro',
 };
+
+// Google can report "subscription_id:base_plan_id"; the plan is the part before the colon.
+const normalizeProductId = (productId: string) => productId.split(':')[0];
 
 const TIER_RANK: Record<Tier, number> = { free: 0, premium: 1, premium_plus: 2, pro: 3 };
 
@@ -66,14 +70,16 @@ export function useSubscription() {
         .from('google_play_purchases')
         .select('product_id, status, expiry_time')
         .eq('user_id', id)
-        .eq('status', 'active');
+        .in('status', ['active', 'canceled']);
       const now = Date.now();
-      const active = (gp ?? []).filter(
-        (p) => !p.expiry_time || new Date(p.expiry_time as string).getTime() > now,
-      );
+      // A canceled plan keeps access until its expiry; a canceled row without an expiry grants nothing.
+      const active = (gp ?? []).filter((p) => {
+        const inFuture = !!p.expiry_time && new Date(p.expiry_time as string).getTime() > now;
+        return p.status === 'canceled' ? inFuture : !p.expiry_time || inFuture;
+      });
       let nativeTier: Tier = 'free';
       for (const p of active) {
-        const t = NATIVE_PRODUCT_TO_TIER[p.product_id as string];
+        const t = NATIVE_PRODUCT_TO_TIER[normalizeProductId(p.product_id as string)];
         if (t && TIER_RANK[t] > TIER_RANK[nativeTier]) nativeTier = t;
       }
       setSubscription(null);

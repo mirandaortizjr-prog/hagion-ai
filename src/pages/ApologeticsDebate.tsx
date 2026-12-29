@@ -639,7 +639,7 @@ const ApologeticsDebate = () => {
         <div className="max-w-3xl mx-auto flex gap-2">
           <input
             type="text"
-            placeholder="Present your argument..."
+            placeholder={t('present_argument_placeholder')}
             className="flex-1 rounded-full px-4 py-3 bg-background border text-primary-foreground placeholder:text-primary-foreground/60 outline-none focus:ring-2 focus:ring-primary"
             value={input}
             onChange={(e) => setInput(e.target.value)}

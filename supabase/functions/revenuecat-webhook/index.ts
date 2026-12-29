@@ -17,6 +17,27 @@ const admin = createClient(
 
 const WEBHOOK_AUTH = Deno.env.get('REVENUECAT_WEBHOOK_AUTH') ?? ''
 
+const INDIVIDUAL_PRODUCTS = ['hagion_premium_monthly', 'hagion_premium_plus_monthly', 'hagion_pro_monthly']
+
+// Google can send "subscription_id:base_plan_id"; the product is the part before the colon.
+function normalizeProductId(raw: unknown): string {
+  return typeof raw === 'string' ? raw.split(':')[0] : ''
+}
+
+function msOrNull(v: unknown): number | null {
+  const n = Number(v)
+  return v != null && Number.isFinite(n) && n > 0 ? n : null
+}
+
+// A failed write throws, so the handler answers 500 and RevenueCat retries.
+function must<T extends { error: unknown }>(res: T, what: string): T {
+  if (res.error) {
+    console.error(`${what} failed:`, res.error)
+    throw new Error(`${what} failed`)
+  }
+  return res
+}
+
 function daysFromProductId(productId: string): number | null {
   const m = productId.match(/_(\d+)_days$/)
   if (!m) return null
@@ -37,7 +58,8 @@ Deno.serve(async (req) => {
 
   const authHeader = req.headers.get('Authorization') ?? ''
   const expected = `Bearer ${WEBHOOK_AUTH}`
-  if (WEBHOOK_AUTH && authHeader !== expected) {
+  // Fail closed: no configured secret, or a header that does not match, is rejected.
+  if (!WEBHOOK_AUTH || authHeader !== expected) {
     console.error('Invalid RevenueCat webhook auth')
     return new Response('Unauthorized', { status: 401 })
   }
@@ -51,7 +73,7 @@ Deno.serve(async (req) => {
 
   const event = payload.event ?? payload
   const eventType = event.type
-  const productId = event.product_id
+  const productId = normalizeProductId(event.product_id)
   const userId = event.app_user_id
   const transactionId = event.transaction_id
 
@@ -65,10 +87,22 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const nowIso = new Date().toISOString()
+    const nowMs = Date.now()
+    const nowIso = new Date(nowMs).toISOString()
+    const expMs = msOrNull(event.expiration_at_ms)
+    const graceMs = msOrNull(event.grace_period_expiration_at_ms)
+    const futureGraceIso = graceMs && graceMs > nowMs ? new Date(graceMs).toISOString() : null
+    const cancelReason = event.cancel_reason
+    // A refund is a CANCELLATION from customer support, or one with a negative price.
+    const isRefund = eventType === 'CANCELLATION' &&
+      (cancelReason === 'CUSTOMER_SUPPORT' || Number(event.price) < 0 || Number(event.price_in_purchased_currency) < 0)
+    const isBillingProblem = eventType === 'BILLING_ISSUE' ||
+      (eventType === 'CANCELLATION' && cancelReason === 'BILLING_ERROR')
+    // PRODUCT_CHANGE alone never activates a plan: an immediate change also sends
+    // INITIAL_PURCHASE for the new product, and a deferred one keeps the old plan until renewal.
 
     // Premium / Premium+ subscriptions via RevenueCat
-    if (productId === 'hagion_premium_monthly' || productId === 'hagion_premium_plus_monthly' || productId === 'hagion_pro_monthly') {
+    if (INDIVIDUAL_PRODUCTS.includes(productId)) {
       const periodEnd = event.expiration_at_ms
         ? new Date(event.expiration_at_ms).toISOString()
         : null
@@ -90,20 +124,48 @@ Deno.serve(async (req) => {
           raw_response: event as any,
         }
 
-        const { error: upsertError } = await admin.from('google_play_purchases').upsert(row, {
+        must(await admin.from('google_play_purchases').upsert(row, {
           onConflict: 'purchase_token',
           ignoreDuplicates: false,
-        })
+        }), 'google_play_purchases upsert')
 
-        if (upsertError) {
-          console.error('google_play_purchases upsert error:', upsertError)
+        // A plan change must not leave two individual plans active: end the user's other ones.
+        if (eventType === 'INITIAL_PURCHASE' || eventType === 'RENEWAL') {
+          must(await admin.from('google_play_purchases').update({
+            status: 'expired',
+            last_verified_at: nowIso,
+          }).eq('user_id', userId)
+            .in('product_id', INDIVIDUAL_PRODUCTS.filter((p) => p !== productId))
+            .in('status', ['active', 'canceled']), 'google_play_purchases plan-change update')
         }
       } else if (eventType === 'CANCELLATION' || eventType === 'EXPIRATION' || eventType === 'BILLING_ISSUE') {
-        await admin.from('google_play_purchases').update({
-          status: eventType === 'EXPIRATION' ? 'expired' : 'canceled',
-          expiry_time: periodEnd,
-          last_verified_at: nowIso,
-        }).eq('user_id', userId).eq('product_id', productId)
+        let status: 'expired' | 'canceled'
+        let expiryIso: string | null = periodEnd
+        if (eventType === 'EXPIRATION' || isRefund) {
+          // Expired or refunded: access ends now.
+          status = 'expired'
+        } else if (isBillingProblem) {
+          if (futureGraceIso) {
+            // Keep access until the grace period ends.
+            status = 'canceled'
+            expiryIso = futureGraceIso
+          } else {
+            // No grace period: never extend; already-expired subscriptions end.
+            status = expMs && expMs <= nowMs ? 'expired' : 'canceled'
+          }
+        } else {
+          // Voluntary cancellation: access lasts until the stored expiry.
+          status = 'canceled'
+        }
+
+        const update: Record<string, unknown> = { status, last_verified_at: nowIso }
+        if (expiryIso) update.expiry_time = expiryIso
+        if (status === 'canceled') update.auto_renewing = false
+
+        must(await admin.from('google_play_purchases').update(update)
+          .eq('user_id', userId)
+          .eq('product_id', productId)
+          .in('status', ['active', 'canceled']), 'google_play_purchases update')
       }
     }
 
@@ -133,15 +195,15 @@ Deno.serve(async (req) => {
           .maybeSingle()
 
         if (existing) {
-          await admin.from('church_subscriptions').update({
+          must(await admin.from('church_subscriptions').update({
             status: 'active',
             tier: 'ministry_pro',
             current_period_end: periodEnd,
             revenuecat_product_id: productId,
             revenuecat_transaction_id: transactionId,
-          }).eq('id', existing.id)
+          }).eq('id', existing.id), 'church_subscriptions update')
         } else {
-          await admin.from('church_subscriptions').insert({
+          must(await admin.from('church_subscriptions').insert({
             church_id: churchId,
             owner_user_id: userId,
             status: 'active',
@@ -149,22 +211,32 @@ Deno.serve(async (req) => {
             current_period_end: periodEnd,
             revenuecat_product_id: productId,
             revenuecat_transaction_id: transactionId,
-          })
+          }), 'church_subscriptions insert')
         }
 
-        await admin.from('churches').update({
+        must(await admin.from('churches').update({
           verified: true,
           pro_tier: 'ministry_pro',
-        }).eq('id', churchId)
-      } else if (eventType === 'CANCELLATION' || eventType === 'EXPIRATION' || eventType === 'BILLING_ISSUE') {
-        await admin.from('church_subscriptions').update({
-          status: eventType === 'EXPIRATION' ? 'expired' : 'canceled',
-        }).eq('church_id', churchId).eq('owner_user_id', userId)
+        }).eq('id', churchId), 'churches update')
+      } else if (eventType === 'EXPIRATION' || isRefund) {
+        // Period ended or purchase refunded: end the subscription and remove the badge.
+        const update: Record<string, unknown> = { status: 'expired' }
+        if (expMs) update.current_period_end = new Date(expMs).toISOString()
+        must(await admin.from('church_subscriptions').update(update)
+          .eq('church_id', churchId).eq('owner_user_id', userId), 'church_subscriptions update')
 
-        await admin.from('churches').update({
+        must(await admin.from('churches').update({
           verified: false,
           pro_tier: null,
-        }).eq('id', churchId)
+        }).eq('id', churchId), 'churches update')
+      } else if (eventType === 'CANCELLATION' || eventType === 'BILLING_ISSUE') {
+        // Voluntary cancellation or billing problem: the subscription and badge stay
+        // until the period (or a future grace period) ends; EXPIRATION removes them.
+        const endIso = (isBillingProblem && futureGraceIso) || (expMs ? new Date(expMs).toISOString() : null)
+        if (endIso) {
+          must(await admin.from('church_subscriptions').update({ current_period_end: endIso })
+            .eq('church_id', churchId).eq('owner_user_id', userId), 'church_subscriptions update')
+        }
       }
     }
 
@@ -208,7 +280,7 @@ Deno.serve(async (req) => {
         const now = new Date()
         const ends = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
 
-        await admin.from('sponsorships').insert({
+        must(await admin.from('sponsorships').insert({
           target_type: targetType,
           target_id: targetId,
           sponsor_user_id: userId,
@@ -219,13 +291,13 @@ Deno.serve(async (req) => {
           ends_at: ends.toISOString(),
           revenuecat_product_id: productId,
           revenuecat_transaction_id: transactionId,
-        })
+        }), 'sponsorships insert')
 
         if (targetType === 'church') {
-          await admin.from('churches').update({
+          must(await admin.from('churches').update({
             is_featured: true,
             featured_until: ends.toISOString(),
-          }).eq('id', targetId)
+          }).eq('id', targetId), 'churches update')
         } else {
           const table =
             targetType === 'post' ? 'posts' :
@@ -233,10 +305,10 @@ Deno.serve(async (req) => {
             targetType === 'teaching' ? 'teachings' : null
 
           if (table) {
-            await admin.from(table).update({
+            must(await admin.from(table).update({
               is_sponsored: true,
               sponsored_until: ends.toISOString(),
-            }).eq('id', targetId)
+            }).eq('id', targetId), `${table} update`)
           }
         }
       }
