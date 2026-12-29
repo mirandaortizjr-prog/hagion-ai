@@ -79,8 +79,10 @@ serve(async (req) => {
     if (!allowed) {
       return new Response(JSON.stringify({ 
         error: "Daily message limit reached", 
+        code: "daily_limit",
         remaining: 0,
-        limit: 5,
+        limit: usageData?.[0]?.daily_limit ?? null,
+        tier: usageData?.[0]?.tier ?? null,
         resetIn: "24 hours"
       }), {
         status: 429,

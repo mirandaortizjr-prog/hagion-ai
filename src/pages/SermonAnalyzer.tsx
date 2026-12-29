@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { readChatLimit, chatLimitToast } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PremiumNav } from "@/components/PremiumNav";
 import { cn } from "@/lib/utils";
@@ -202,7 +203,7 @@ Sound / Mixed — use discernment / False. A brief final exhortation.`;
       });
 
       if (response.status === 429) {
-        toast({ title: t("Rate limit", "Límite alcanzado"), description: t("Please wait a moment and try again.", "Espera un momento e inténtalo de nuevo."), variant: "destructive" });
+        const lim = chatLimitToast(await readChatLimit(response), language); toast({ title: lim.title, description: lim.description, variant: "destructive" });
         setIsLoading(false);
         return;
       }

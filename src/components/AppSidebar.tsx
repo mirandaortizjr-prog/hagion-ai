@@ -120,7 +120,7 @@ export function AppSidebar() {
     <SidebarMenuItem key={chat.id} className="group">
       <SidebarMenuButton
         onClick={() => handleOpenConversation(chat)}
-        className="w-full justify-start hover:bg-white/10 px-2 py-2 text-white"
+        className="w-full h-auto min-h-8 justify-start hover:bg-white/10 px-2 py-2 text-white"
       >
         <MessageSquare className="mr-2 h-4 w-4 flex-shrink-0 text-white/70" />
         <div className="flex-1 min-w-0">
@@ -158,7 +158,7 @@ export function AppSidebar() {
       }}
     >
       <SidebarContent
-        className="p-4"
+        className="p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] overscroll-contain"
         style={{
           background:
             "radial-gradient(ellipse at center, #2B5681 0%, #000000 100%)",
@@ -235,7 +235,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => navigate('/monetize/sponsor')}
-                    className="w-full justify-start hover:bg-white/10 px-2 py-2 text-white"
+                    className="w-full h-auto min-h-8 justify-start hover:bg-white/10 px-2 py-2 text-white"
                   >
                     <Megaphone className="mr-2 h-4 w-4 text-white/80" />
                     <div className="flex-1 min-w-0">
@@ -247,7 +247,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => navigate('/monetize/church-pro')}
-                    className="w-full justify-start hover:bg-white/10 px-2 py-2 text-white"
+                    className="w-full h-auto min-h-8 justify-start hover:bg-white/10 px-2 py-2 text-white"
                   >
                     <BadgeCheck className="mr-2 h-4 w-4 text-white/80" />
                     <div className="flex-1 min-w-0">

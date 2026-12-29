@@ -309,7 +309,7 @@ function getDefaultTitle(productId: string): string {
 function getDefaultDescription(productId: string): string {
   switch (productId) {
     case PRODUCT_IDS.PREMIUM_MONTHLY:
-      return 'Unlock all premium features with unlimited access';
+      return 'Unlock all premium features with more daily AI messages';
     case PRODUCT_IDS.PREMIUM_PLUS_MONTHLY:
       return 'Premium features plus advanced discernment, transcription, and hero image uploads';
     default:

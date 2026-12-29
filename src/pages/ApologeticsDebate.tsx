@@ -6,6 +6,7 @@ import { ArrowLeft, Send, Swords, RefreshCw, Lightbulb } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Card } from "@/components/ui/card";
+import { readChatLimit, chatLimitToast } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Message {
@@ -25,7 +26,7 @@ interface Persona {
 const ApologeticsDebate = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const personas: Persona[] = [
     {
@@ -247,9 +248,10 @@ const ApologeticsDebate = () => {
       });
 
       if (response.status === 429) {
+        const lim = chatLimitToast(await readChatLimit(response), language);
         toast({
-          title: t('rate_limit_exceeded'),
-          description: t('rate_limit_exceeded_desc'),
+          title: lim.title,
+          description: lim.description,
           variant: "destructive",
         });
         return;

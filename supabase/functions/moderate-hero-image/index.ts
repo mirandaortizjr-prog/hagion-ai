@@ -1,5 +1,6 @@
 // Moderates a hero image submission using Lovable AI Gateway (Gemini vision).
 // On success: marks the row 'approved'. On rejection: marks 'rejected' with reason.
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,22 +31,55 @@ Deno.serve(async (req) => {
       throw new Error("Missing required environment variables");
     }
 
-    const body = (await req.json()) as Body;
-    if (!body?.hero_image_id || !body?.image_url) {
-      return new Response(JSON.stringify({ error: "hero_image_id and image_url required" }), {
-        status: 400,
+    const json = (status: number, payload: unknown) =>
+      new Response(JSON.stringify(payload), {
+        status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+
+    // Verify the caller is a signed-in user (the public anon key is not a user token)
+    const authHeader = req.headers.get("Authorization");
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!token) return json(401, { error: "Unauthorized" });
+    const authClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: userData, error: userError } = await authClient.auth.getUser(token);
+    if (userError || !userData?.user) return json(401, { error: "Unauthorized" });
+    const userId = userData.user.id;
+
+    const body = (await req.json().catch(() => null)) as Body | null;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!body?.hero_image_id || typeof body.hero_image_id !== "string" || !UUID_RE.test(body.hero_image_id)) {
+      return json(400, { error: "hero_image_id required" });
     }
 
-    // Verify caller is authenticated
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // The image must belong to the caller, unless the caller is staff
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+    const { data: hero, error: heroError } = await admin
+      .from("hero_images")
+      .select("id, user_id, image_url, status")
+      .eq("id", body.hero_image_id)
+      .maybeSingle();
+    if (heroError) throw new Error(`Hero image lookup failed: ${heroError.message}`);
+    if (!hero) return json(404, { error: "Hero image not found" });
+
+    let isStaff = false;
+    if (hero.user_id !== userId) {
+      const [{ data: staffEmail }, { data: isAdmin }, { data: isModerator }] = await Promise.all([
+        admin.rpc("is_staff_email", { p_user_id: userId }),
+        admin.rpc("has_role", { _user_id: userId, _role: "admin" }),
+        admin.rpc("has_role", { _user_id: userId, _role: "moderator" }),
+      ]);
+      isStaff = staffEmail === true || isAdmin === true || isModerator === true;
+      if (!isStaff) return json(403, { error: "Forbidden" });
     }
+
+    // Owners can only trigger the review of an image that is still waiting for it
+    if (!isStaff && hero.status !== "pending") {
+      return json(200, { status: hero.status });
+    }
+
+    // Always review the image stored for this row, not a URL sent by the caller
+    const imageUrl = hero.image_url as string;
 
     // Call Lovable AI vision
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -62,7 +96,7 @@ Deno.serve(async (req) => {
             role: "user",
             content: [
               { type: "text", text: "Moderate this image for the worship hero slideshow." },
-              { type: "image_url", image_url: { url: body.image_url } },
+              { type: "image_url", image_url: { url: imageUrl } },
             ],
           },
         ],
@@ -93,7 +127,7 @@ Deno.serve(async (req) => {
 
     // Update DB using service role (bypasses RLS for status flip)
     const updateRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/hero_images?id=eq.${body.hero_image_id}`,
+      `${SUPABASE_URL}/rest/v1/hero_images?id=eq.${hero.id}`,
       {
         method: "PATCH",
         headers: {

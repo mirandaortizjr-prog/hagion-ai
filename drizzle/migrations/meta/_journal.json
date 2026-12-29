@@ -8,6 +8,13 @@
       "when": 1798494367789,
       "tag": "0000_harden_cron_and_quota_rpcs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798518196574,
+      "tag": "0001_lock_message_usage_and_new_limits",
+      "breakpoints": true
     }
   ]
 }

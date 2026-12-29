@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { readChatLimit, chatLimitToast } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import elohimImage from "@/assets/elohim-crown.jpg";
 import christImage from "@/assets/christ-thorns.jpg";
@@ -194,9 +195,10 @@ const DivineChat = () => {
       }
 
       if (response.status === 429 || response.status === 402) {
+        const lim = response.status === 429 ? chatLimitToast(await readChatLimit(response), language) : null;
         toast({
-          title: t(response.status === 429 ? 'rate_limit_exceeded' : 'credits_required'),
-          description: t(response.status === 429 ? 'rate_limit_exceeded_desc' : 'credits_required_desc'),
+          title: lim ? lim.title : t('credits_required'),
+          description: lim ? lim.description : t('credits_required_desc'),
           variant: "destructive",
         });
         setMessages((prev) => prev.slice(0, -1));

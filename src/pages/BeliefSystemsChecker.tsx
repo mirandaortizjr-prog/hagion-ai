@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { readChatLimit, chatLimitToast } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PremiumNav } from "@/components/PremiumNav";
 import { cn } from "@/lib/utils";
@@ -127,7 +128,7 @@ Biblical Christianity / Mixed — use discernment / Sect / False religion. A bri
           language,
         }),
       });
-      if (response.status === 429) { toast({ title: t("Rate limit", "Límite alcanzado"), description: t("Please wait a moment and try again.", "Espera un momento e inténtalo de nuevo."), variant: "destructive" }); setIsLoading(false); return; }
+      if (response.status === 429) { const lim = chatLimitToast(await readChatLimit(response), language); toast({ title: lim.title, description: lim.description, variant: "destructive" }); setIsLoading(false); return; }
       if (response.status === 402) { toast({ title: t("Upgrade needed", "Actualización necesaria"), description: t("You've reached your plan's limit.", "Has alcanzado el límite de tu plan."), variant: "destructive" }); setIsLoading(false); return; }
       if (!response.ok || !response.body) throw new Error("Failed to start stream");
       const reader = response.body.getReader();

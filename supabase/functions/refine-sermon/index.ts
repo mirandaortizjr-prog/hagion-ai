@@ -25,6 +25,28 @@ Deno.serve(async (req) => {
     const { data: userData, error: userError } = await supabase.auth.getUser(token);
     if (userError || !userData?.user) return unauthorized();
 
+    // Sermon Lab is a Pro feature: check the plan on the server (staff resolve to Pro)
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: tier, error: tierError } = await admin.rpc("get_user_tier", {
+      p_user_id: userData.user.id,
+    });
+    if (tierError) {
+      console.error("refine-sermon tier check failed", tierError);
+      return new Response(JSON.stringify({ error: "Could not verify your plan. Please try again." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (tier !== "pro") {
+      return new Response(
+        JSON.stringify({ error: "Sermon Lab requires the Pro plan.", code: "pro_required", tier }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const { sermon, scriptureRef, title } = await req.json();
 
     if (!sermon || typeof sermon !== "string" || sermon.trim().length < 50) {

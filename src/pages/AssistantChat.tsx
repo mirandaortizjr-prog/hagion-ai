@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Send, Sparkles } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { readChatLimit, chatLimitToast, canUpgradeFrom, DAILY_LIMIT_MESSAGE } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useMessageLimit } from "@/hooks/useMessageLimit";
@@ -19,7 +20,7 @@ const AssistantChat = () => {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const { toast } = useToast();
-  const { remaining, refetch: refetchUsage, isDemoAccount } = useMessageLimit();
+  const { remaining, refetch: refetchUsage, isDemoAccount, tier } = useMessageLimit();
   const { assistantId } = useParams();
   
   const [conversationId] = useState(() => `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
@@ -137,16 +138,17 @@ const AssistantChat = () => {
       });
 
       if (response.status === 429) {
-        const errorData = await response.json();
+        const limitInfo = await readChatLimit(response);
+        const lim = chatLimitToast(limitInfo, language);
         toast({
-          title: t('daily_limit_reached'),
-          description: t('upgrade_unlimited'),
+          title: lim.title,
+          description: lim.description,
           variant: "destructive",
-          action: (
+          action: limitInfo.daily && canUpgradeFrom(limitInfo.tier) ? (
             <Button variant="outline" size="sm" onClick={() => navigate('/premium')}>
               {t('upgrade')}
             </Button>
-          ),
+          ) : undefined,
         });
         setMessages((prev) => prev.slice(0, -1));
         refetchUsage();
@@ -310,12 +312,12 @@ const AssistantChat = () => {
           </div>
           {!isDemoAccount && remaining !== null && remaining <= 2 && remaining > 0 && (
             <p className="text-xs text-center mt-2 text-muted-foreground">
-              {remaining} {t('messages_remaining')}. <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}
+              {remaining} {t('messages_remaining')}.{canUpgradeFrom(tier) && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
             </p>
           )}
           {!isDemoAccount && remaining === 0 && (
             <p className="text-xs text-center mt-2 text-destructive">
-              {t('daily_limit_reached')}. <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}
+              {DAILY_LIMIT_MESSAGE[language === 'es' ? 'es' : 'en']}{canUpgradeFrom(tier) && (<> <button onClick={() => navigate('/premium')} className="text-primary hover:underline">{t('upgrade')}</button> {t('upgrade_unlimited')}</>)}
             </p>
           )}
         </div>

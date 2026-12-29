@@ -97,9 +97,13 @@ export const HeroImageUploadDialog = ({ open, onOpenChange }: Props) => {
       if (insErr) throw insErr;
 
       // Trigger moderation (fire-and-forget; UI shows pending)
-      supabase.functions.invoke("moderate-hero-image", {
-        body: { hero_image_id: row.id, image_url },
-      }).then(() => loadActive());
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        supabase.functions.invoke("moderate-hero-image", {
+          body: { hero_image_id: row.id, image_url },
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        }).then(() => loadActive());
+      }
 
       toast.success(t("Submitted! Reviewing now…", "¡Enviada! Revisando…"));
       await loadActive();

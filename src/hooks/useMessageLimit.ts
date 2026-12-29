@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { dailyLimitFor } from "@/lib/chatLimit";
 
 // Demo account for Google Play review - gets unlimited messages
 const DEMO_EMAIL = "demo.hagionai@gmail.com";
@@ -9,6 +10,7 @@ export const useMessageLimit = () => {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDemoAccount, setIsDemoAccount] = useState(false);
+  const [tier, setTier] = useState<string | null>(null);
 
   const fetchUsage = async () => {
     try {
@@ -31,6 +33,12 @@ export const useMessageLimit = () => {
 
       setIsDemoAccount(false);
 
+      // The daily limit depends on the plan; the server enforces it, this is for display only
+      const { data: tierData } = await supabase.rpc('get_user_tier', { p_user_id: user.id });
+      const userTier = typeof tierData === 'string' ? tierData : 'free';
+      const limit = dailyLimitFor(userTier);
+      setTier(userTier);
+
       const { data, error } = await supabase
         .from('user_message_usage')
         .select('message_count, last_reset_at')
@@ -39,7 +47,7 @@ export const useMessageLimit = () => {
 
       if (error) {
         // No record yet, user has full limit
-        setRemaining(5);
+        setRemaining(limit);
         setLoading(false);
         return;
       }
@@ -51,9 +59,9 @@ export const useMessageLimit = () => {
 
         if (hoursSinceReset >= 24) {
           // Reset period passed
-          setRemaining(5);
+          setRemaining(limit);
         } else {
-          setRemaining(Math.max(0, 5 - data.message_count));
+          setRemaining(Math.max(0, limit - data.message_count));
         }
       }
 
@@ -68,5 +76,5 @@ export const useMessageLimit = () => {
     fetchUsage();
   }, []);
 
-  return { remaining, loading, refetch: fetchUsage, isDemoAccount };
+  return { remaining, loading, refetch: fetchUsage, isDemoAccount, tier };
 };

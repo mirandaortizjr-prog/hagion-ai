@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
+import { readChatLimit, chatLimitToast, canUpgradeFrom } from "@/lib/chatLimit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { PremiumNav } from "@/components/PremiumNav";
@@ -262,15 +263,17 @@ const SubjectDailyStory = () => {
       });
 
       if (response.status === 429) {
+        const limitInfo = await readChatLimit(response);
+        const lim = chatLimitToast(limitInfo, language);
         toast({
-          title: t("daily_limit_reached"),
-          description: t("upgrade_unlimited"),
+          title: lim.title,
+          description: lim.description,
           variant: "destructive",
-          action: (
+          action: limitInfo.daily && canUpgradeFrom(limitInfo.tier) ? (
             <Button variant="outline" size="sm" onClick={() => navigate("/premium")}>
               {t("upgrade")}
             </Button>
-          ),
+          ) : undefined,
         });
         setMessages((prev) => prev.slice(0, -1));
         setSending(false);

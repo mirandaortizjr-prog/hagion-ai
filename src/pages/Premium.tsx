@@ -96,7 +96,7 @@ const Premium = () => {
       gradient: 'from-primary to-accent',
       borderClass: 'border-primary',
       features: [
-        { en: '100 messages per day', es: '100 mensajes por día' },
+        { en: '25 messages per day', es: '25 mensajes por día' },
         { en: 'Saved history & offline', es: 'Historial guardado y sin conexión' },
         { en: 'Hagion University access', es: 'Acceso a Hagion University' },
         { en: 'Debate Arena premium', es: 'Arena de Debate premium' },
@@ -116,7 +116,7 @@ const Premium = () => {
       gradient: 'from-blue-500 to-blue-600',
       borderClass: 'border-blue-500',
       features: [
-        { en: '300 messages per day', es: '300 mensajes por día' },
+        { en: '40 messages per day', es: '40 mensajes por día' },
         { en: 'Discernment tools (sermon, doctrine, lyrics)', es: 'Herramientas de Discernimiento' },
         { en: '60 min/day transcription', es: '60 min/día de transcripción' },
         { en: 'Hero image uploads', es: 'Subir imágenes principales' },
@@ -135,7 +135,7 @@ const Premium = () => {
       gradient: 'from-amber-500 to-orange-500',
       borderClass: 'border-amber-500',
       features: [
-        { en: '1,000 messages per day', es: '1.000 mensajes por día' },
+        { en: '100 messages per day', es: '100 mensajes por día' },
         { en: 'Priority AI processing', es: 'Procesamiento prioritario' },
         { en: 'Expanded Discernment quotas', es: 'Cuotas ampliadas de Discernimiento' },
         { en: '240 min/day transcription', es: '240 min/día de transcripción' },
