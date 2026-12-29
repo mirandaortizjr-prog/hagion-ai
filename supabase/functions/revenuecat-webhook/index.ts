@@ -263,7 +263,9 @@ Deno.serve(async (req) => {
         })
       }
 
-      if (eventType === 'INITIAL_PURCHASE') {
+      // One-time products: RevenueCat sends NON_RENEWING_PURCHASE for purchases that
+      // won't auto-renew, and INITIAL_PURCHASE for the first purchase of the product.
+      if (eventType === 'INITIAL_PURCHASE' || eventType === 'NON_RENEWING_PURCHASE') {
         const { data: existing } = await admin
           .from('sponsorships')
           .select('id')
