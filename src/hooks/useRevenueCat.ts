@@ -43,7 +43,8 @@ async function loadSdk() {
 export function useRevenueCat() {
   const [state, setState] = useState<RevenueCatState>({
     isInitialized: false,
-    isLoading: true,
+    // RevenueCat only initializes on native; web must not stay in a loading state.
+    isLoading: IS_NATIVE,
     products: [],
     error: null,
   });
